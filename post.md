@@ -226,7 +226,21 @@ The fixed version used **70% fewer tool calls** and **73% fewer tokens** in this
 sample. I am not claiming a general benchmark from three hand-written incidents;
 the point is the direction and the mechanism shown by the traces.
 
+Latency also dropped in this sample: the fixed runs finished in 2.69s, 5.81s, and
+2.44s, compared with 9.99s, 97.26s, and 52.87s for the buggy runs. Part of the
+buggy time is retries after empty searches, so treat that as directional. Sentry's
+AI Agents dashboard estimated **$0.025** for the eight agent runs it had at capture
+time; the fixed runs used about a quarter of the buggy tokens.
+
+## Traces and Screenshots
+
+These Sentry views back up the numbers and behavior above:
+
 ![Sentry AI Agents overview](https://raw.githubusercontent.com/pham-canh/tracetriage/main/assets/sentry-ai-agents.png)
+
+![Sentry Conversations view](https://raw.githubusercontent.com/pham-canh/tracetriage/main/assets/sentry-conversation.png)
+
+![Grounded fixed trace](https://raw.githubusercontent.com/pham-canh/tracetriage/main/assets/sentry-fixed-trace.png)
 
 ## Bonus: Conversations, Broken Tool Calls, and Wasted Tokens
 
@@ -236,8 +250,6 @@ Each incident run gets a conversation id such as
 `tracetriage-fixed-INC-2087-<run-id>`. In Sentry Conversations, the failed
 `window_too_wide` attempt and the successful narrow search appear in the same
 session. That is exactly the debugging context I want when an agent retries.
-
-![Sentry Conversations view](https://raw.githubusercontent.com/pham-canh/tracetriage/main/assets/sentry-conversation.png)
 
 ### Broken tool calls
 
@@ -286,5 +298,3 @@ The most useful trace attribute was not a latency number. It was the combination
 `result_count` and `status` on the tool span. A tool that returns zero results with
 a successful status is not necessarily harmless; in this case it was the entire
 bug. Sentry made that visible, and the fixed trace proved the behavior changed.
-
-![Grounded fixed trace](https://raw.githubusercontent.com/pham-canh/tracetriage/main/assets/sentry-fixed-trace.png)
