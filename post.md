@@ -1,6 +1,6 @@
 ---
 title: "The Trace Showed a Silent Timeout: Debugging TraceTriage with Sentry Agent Tracing"
-published: false
+published: true
 tags: devchallenge, sentrychallenge, ai, observability
 cover_image: https://raw.githubusercontent.com/pham-canh/tracetriage/main/assets/cover.png
 ---
