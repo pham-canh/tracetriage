@@ -6,6 +6,6 @@ Save PNGs here with these names:
 - `sentry-fixed-trace.png` - fixed INC-1042 trace, including the grounded result
 - `sentry-tool-error.png` - fixed INC-2087 `window_too_wide` error span
 - `sentry-ai-agents.png` - Dashboards -> AI Agents (Overview/Models/Tools)
-- `sentry-conversation.png` - Conversations view for one run
+- `sentry-conversation.png` - Conversations list for the six runs
 - `sentry-agent-activity.png` - trace Agent Activity timeline
 - `terminal-demo.png` or `demo.gif` - CLI output
