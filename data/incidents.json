@@ -1,0 +1,192 @@
+[
+  {
+    "id": "INC-1042",
+    "service": "checkout-api",
+    "title": "Checkout latency and 5xx spike",
+    "window": {
+      "start": "2026-12-08T20:00:00Z",
+      "end": "2026-12-08T21:00:00Z"
+    },
+    "symptom": "p95 latency rose from 420ms to 4.8s and the 5xx rate reached 12.4%. Customers report checkout timeouts.",
+    "logs": [
+      {"ts": "2026-12-08T20:02:11Z", "level": "INFO", "message": "deploy checkout-api@2.18.0 completed"},
+      {"ts": "2026-12-08T20:04:02Z", "level": "WARN", "message": "p95 latency 820ms, above 600ms objective"},
+      {"ts": "2026-12-08T20:06:40Z", "level": "ERROR", "message": "payment authorization timeout for order 88213"},
+      {"ts": "2026-12-08T20:09:15Z", "level": "ERROR", "message": "HikariPool-1 - Connection is not available, request timed out after 30000ms"},
+      {"ts": "2026-12-08T20:12:04Z", "level": "WARN", "message": "retrying request after transient failure, attempt 2"},
+      {"ts": "2026-12-08T20:15:51Z", "level": "ERROR", "message": "java.sql.SQLTransientConnectionException: checkout-db - Connection is not available, request timed out after 30000ms"},
+      {"ts": "2026-12-08T20:18:33Z", "level": "ERROR", "message": "checkout request failed: upstream payment timeout"},
+      {"ts": "2026-12-08T20:22:10Z", "level": "WARN", "message": "db_pool_active_connections=50 max_pool_size=50"},
+      {"ts": "2026-12-08T20:26:27Z", "level": "ERROR", "message": "connection pool exhausted: active=50 idle=0 waiting=37"},
+      {"ts": "2026-12-08T20:31:05Z", "level": "INFO", "message": "circuit breaker half-open for payments"},
+      {"ts": "2026-12-08T20:34:48Z", "level": "ERROR", "message": "HikariPool-1 - Connection is not available, request timed out after 30000ms"},
+      {"ts": "2026-12-08T20:38:12Z", "level": "ERROR", "message": "5xx rate 12.4% over the last 10 minutes"},
+      {"ts": "2026-12-08T20:42:30Z", "level": "WARN", "message": "rollback candidate checkout-api@2.18.0 identified"},
+      {"ts": "2026-12-08T20:47:00Z", "level": "INFO", "message": "deploy checkout-api@2.18.1 rollback started"}
+    ],
+    "metrics": {
+      "http_request_duration_p95_ms": [
+        ["2026-12-08T20:00:00Z", 420],
+        ["2026-12-08T20:10:00Z", 1680],
+        ["2026-12-08T20:20:00Z", 3920],
+        ["2026-12-08T20:30:00Z", 4810],
+        ["2026-12-08T20:40:00Z", 4640],
+        ["2026-12-08T20:50:00Z", 2910]
+      ],
+      "http_5xx_rate_percent": [
+        ["2026-12-08T20:00:00Z", 0.2],
+        ["2026-12-08T20:10:00Z", 3.1],
+        ["2026-12-08T20:20:00Z", 9.8],
+        ["2026-12-08T20:30:00Z", 12.4],
+        ["2026-12-08T20:40:00Z", 11.1],
+        ["2026-12-08T20:50:00Z", 5.2]
+      ],
+      "db_pool_active_connections": [
+        ["2026-12-08T20:00:00Z", 18],
+        ["2026-12-08T20:10:00Z", 42],
+        ["2026-12-08T20:20:00Z", 50],
+        ["2026-12-08T20:30:00Z", 50],
+        ["2026-12-08T20:40:00Z", 47],
+        ["2026-12-08T20:50:00Z", 31]
+      ]
+    },
+    "deploys": [
+      {"ts": "2026-12-08T20:02:11Z", "version": "checkout-api@2.18.0", "note": "Add address validation; no database pool changes"},
+      {"ts": "2026-12-08T20:47:00Z", "version": "checkout-api@2.18.1", "note": "Rollback of 2.18.0"}
+    ],
+    "runbook": [
+      {"cause": "db_connection_pool_exhaustion", "description": "Database connection pool saturated; check pool active/waiting counts and slow queries."},
+      {"cause": "bad_deploy", "description": "Recent deployment introduced a regression; compare deploy time with symptom onset."},
+      {"cause": "upstream_payment_timeout", "description": "Payment provider latency cascades into checkout timeouts."},
+      {"cause": "traffic_spike", "description": "Request volume exceeded capacity."}
+    ],
+    "expected": {
+      "root_cause": "db_connection_pool_exhaustion",
+      "evidence": "connection pool exhausted"
+    }
+  },
+  {
+    "id": "INC-2087",
+    "service": "payments-worker",
+    "title": "Duplicate charges after retry flag",
+    "window": {
+      "start": "2026-12-08T11:30:00Z",
+      "end": "2026-12-08T12:30:00Z"
+    },
+    "symptom": "Support received 17 duplicate-charge reports in 15 minutes; the payments queue is healthy but retry volume doubled.",
+    "logs": [
+      {"ts": "2026-12-08T11:55:20Z", "level": "INFO", "message": "deploy payments-worker@4.7.1 completed"},
+      {"ts": "2026-12-08T11:58:03Z", "level": "INFO", "message": "feature flag retry_v2 enabled for 100% of workers"},
+      {"ts": "2026-12-08T12:01:14Z", "level": "WARN", "message": "retry attempt 1 for charge ch_9f21 after gateway timeout"},
+      {"ts": "2026-12-08T12:03:42Z", "level": "ERROR", "message": "idempotency key missing on retry for charge ch_9f21"},
+      {"ts": "2026-12-08T12:05:07Z", "level": "ERROR", "message": "duplicate charge detected for order 55102"},
+      {"ts": "2026-12-08T12:07:31Z", "level": "ERROR", "message": "Stripe idempotency key collision: duplicate_charge"},
+      {"ts": "2026-12-08T12:10:02Z", "level": "INFO", "message": "charge retried with new request id"},
+      {"ts": "2026-12-08T12:12:45Z", "level": "ERROR", "message": "duplicate charge detected for order 55119"},
+      {"ts": "2026-12-08T12:15:10Z", "level": "WARN", "message": "duplicate_charge_total=17 in the last 15 minutes"},
+      {"ts": "2026-12-08T12:18:26Z", "level": "ERROR", "message": "idempotency key reused with different payload"},
+      {"ts": "2026-12-08T12:24:39Z", "level": "ERROR", "message": "duplicate charge detected for order 55123"},
+      {"ts": "2026-12-08T12:29:55Z", "level": "INFO", "message": "feature flag retry_v2 disabled"}
+    ],
+    "metrics": {
+      "duplicate_charge_reports": [
+        ["2026-12-08T11:45:00Z", 0],
+        ["2026-12-08T11:55:00Z", 1],
+        ["2026-12-08T12:05:00Z", 9],
+        ["2026-12-08T12:15:00Z", 17],
+        ["2026-12-08T12:25:00Z", 4]
+      ],
+      "retry_attempts_per_minute": [
+        ["2026-12-08T11:45:00Z", 4],
+        ["2026-12-08T11:55:00Z", 7],
+        ["2026-12-08T12:05:00Z", 19],
+        ["2026-12-08T12:15:00Z", 22],
+        ["2026-12-08T12:25:00Z", 8]
+      ],
+      "payment_success_rate_percent": [
+        ["2026-12-08T11:45:00Z", 99.7],
+        ["2026-12-08T11:55:00Z", 97.2],
+        ["2026-12-08T12:05:00Z", 91.4],
+        ["2026-12-08T12:15:00Z", 93.8],
+        ["2026-12-08T12:25:00Z", 98.9]
+      ]
+    },
+    "deploys": [
+      {"ts": "2026-12-08T11:55:20Z", "version": "payments-worker@4.7.1", "note": "Structured logging only; no retry changes"}
+    ],
+    "runbook": [
+      {"cause": "retry_idempotency_regression", "description": "Retry path omitted or reused the idempotency key; payment gateway sees duplicate requests."},
+      {"cause": "bad_deploy", "description": "Recent deployment introduced a regression; compare deploy time with symptom onset."},
+      {"cause": "payment_gateway_outage", "description": "Gateway errors cause retries but should not duplicate charges."},
+      {"cause": "queue_backlog", "description": "Worker backlog delays processing and triggers duplicate retries."}
+    ],
+    "expected": {
+      "root_cause": "retry_idempotency_regression",
+      "evidence": "idempotency key missing"
+    }
+  },
+  {
+    "id": "INC-3110",
+    "service": "search-api",
+    "title": "Search API 503s from expired certificate",
+    "window": {
+      "start": "2026-12-08T07:45:00Z",
+      "end": "2026-12-08T08:45:00Z"
+    },
+    "symptom": "search-api returns 503 for 38% of requests; the upstream connection fails during TLS handshake.",
+    "logs": [
+      {"ts": "2026-12-08T07:46:10Z", "level": "INFO", "message": "scheduled certificate rotation job started"},
+      {"ts": "2026-12-08T08:01:33Z", "level": "WARN", "message": "upstream TLS handshake slower than 2s"},
+      {"ts": "2026-12-08T08:08:21Z", "level": "WARN", "message": "tls_cert_expiry_days=0 for upstream search-index"},
+      {"ts": "2026-12-08T08:12:04Z", "level": "ERROR", "message": "TLS handshake failed: certificate has expired"},
+      {"ts": "2026-12-08T08:15:48Z", "level": "ERROR", "message": "x509: certificate has expired or is not yet valid"},
+      {"ts": "2026-12-08T08:18:12Z", "level": "ERROR", "message": "search-api returned 503 to 38% of requests"},
+      {"ts": "2026-12-08T08:22:37Z", "level": "ERROR", "message": "upstream connect error: tls: failed to verify certificate"},
+      {"ts": "2026-12-08T08:26:09Z", "level": "WARN", "message": "retrying upstream connection after TLS failure"},
+      {"ts": "2026-12-08T08:31:40Z", "level": "ERROR", "message": "certificate has expired"},
+      {"ts": "2026-12-08T08:35:15Z", "level": "INFO", "message": "cert-manager renewal failed: ACME challenge timed out"},
+      {"ts": "2026-12-08T08:40:02Z", "level": "ERROR", "message": "5xx rate 38.2% over the last 10 minutes"},
+      {"ts": "2026-12-08T08:44:29Z", "level": "INFO", "message": "incident declared for search-api"}
+    ],
+    "metrics": {
+      "http_5xx_rate_percent": [
+        ["2026-12-08T07:45:00Z", 0.1],
+        ["2026-12-08T07:55:00Z", 0.4],
+        ["2026-12-08T08:05:00Z", 6.8],
+        ["2026-12-08T08:15:00Z", 31.2],
+        ["2026-12-08T08:25:00Z", 38.2],
+        ["2026-12-08T08:35:00Z", 37.5],
+        ["2026-12-08T08:45:00Z", 22.0]
+      ],
+      "tls_cert_expiry_days": [
+        ["2026-12-08T07:45:00Z", 1],
+        ["2026-12-08T07:55:00Z", 0],
+        ["2026-12-08T08:05:00Z", 0],
+        ["2026-12-08T08:15:00Z", 0],
+        ["2026-12-08T08:25:00Z", 0],
+        ["2026-12-08T08:35:00Z", 0],
+        ["2026-12-08T08:45:00Z", 0]
+      ],
+      "upstream_connect_errors_per_minute": [
+        ["2026-12-08T07:45:00Z", 0],
+        ["2026-12-08T07:55:00Z", 1],
+        ["2026-12-08T08:05:00Z", 14],
+        ["2026-12-08T08:15:00Z", 52],
+        ["2026-12-08T08:25:00Z", 61],
+        ["2026-12-08T08:35:00Z", 58],
+        ["2026-12-08T08:45:00Z", 34]
+      ]
+    },
+    "deploys": [],
+    "runbook": [
+      {"cause": "expired_tls_certificate", "description": "Upstream or local TLS certificate expired; verify certificate expiry and renewal job."},
+      {"cause": "bad_deploy", "description": "Recent deployment introduced a regression; compare deploy time with symptom onset."},
+      {"cause": "dns_resolution_failure", "description": "DNS failures prevent upstream connections."},
+      {"cause": "upstream_outage", "description": "The upstream service is unavailable."}
+    ],
+    "expected": {
+      "root_cause": "expired_tls_certificate",
+      "evidence": "certificate has expired"
+    }
+  }
+]

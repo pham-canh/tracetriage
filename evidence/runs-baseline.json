@@ -1,0 +1,820 @@
+{
+  "sentry_enabled": true,
+  "model": "gemini-3.5-flash-lite",
+  "results": [
+    {
+      "incident_id": "INC-1042",
+      "mode": "buggy",
+      "model": "gemini-3.5-flash-lite",
+      "run_id": "586e8d3664",
+      "trace_id": "58924e2651c745f9a523285aef6aaff8",
+      "final": {
+        "root_cause": "upstream_payment_timeout",
+        "evidence": [
+          "2026-12-08T20:20:00Z value: 3920"
+        ],
+        "confidence": 0.5
+      },
+      "scoring": {
+        "root_cause": "upstream_payment_timeout",
+        "expected": "db_connection_pool_exhaustion",
+        "correct": false,
+        "evidence": [
+          "2026-12-08T20:20:00Z value: 3920"
+        ],
+        "grounded_evidence": [],
+        "grounded": false,
+        "confidence": 0.5
+      },
+      "steps": 9,
+      "model_calls": 10,
+      "tool_calls": 9,
+      "tool_errors": 2,
+      "silent_failures": 5,
+      "empty_results": 5,
+      "input_tokens": 10433,
+      "output_tokens": 730,
+      "total_tokens": 11163,
+      "duration_ms": 9990,
+      "events": [
+        {
+          "step": 1,
+          "type": "tool",
+          "tool": "get_runbook",
+          "args": {
+            "service": "checkout-api"
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 4,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 2,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "checkout-api",
+            "query": "5xx",
+            "start": "2026-12-08T20:00:00Z",
+            "end": "2026-12-08T20:30:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 3,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "checkout-api",
+            "query": "error",
+            "start": "2026-12-08T20:00:00Z",
+            "end": "2026-12-08T20:30:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 4,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "checkout-api",
+            "query": "timeout",
+            "start": "2026-12-08T20:00:00Z",
+            "end": "2026-12-08T20:30:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 5,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "checkout-api",
+            "query": "pool",
+            "start": "2026-12-08T20:00:00Z",
+            "end": "2026-12-08T20:30:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 6,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "checkout-api",
+            "query": "payment",
+            "start": "2026-12-08T20:00:00Z",
+            "end": "2026-12-08T20:30:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 7,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "checkout-api",
+            "query": "",
+            "start": "2026-12-08T20:00:00Z",
+            "end": "2026-12-08T20:10:00Z",
+            "limit": 10
+          },
+          "ok": false,
+          "error_type": "missing_query",
+          "result_count": null,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 8,
+          "type": "tool",
+          "tool": "query_metric",
+          "args": {
+            "service": "checkout-api",
+            "metric": "latency_p95",
+            "start": "2026-12-08T20:00:00Z",
+            "end": "2026-12-08T21:00:00Z"
+          },
+          "ok": false,
+          "error_type": "unknown_metric",
+          "result_count": null,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 9,
+          "type": "tool",
+          "tool": "query_metric",
+          "args": {
+            "service": "checkout-api",
+            "metric": "http_request_duration_p95_ms",
+            "start": "2026-12-08T20:00:00Z",
+            "end": "2026-12-08T21:00:00Z"
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 6,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 10,
+          "type": "finalize"
+        }
+      ],
+      "error": null
+    },
+    {
+      "incident_id": "INC-1042",
+      "mode": "fixed",
+      "model": "gemini-3.5-flash-lite",
+      "run_id": "6e859cada3",
+      "trace_id": "6531786faef04fa1b992c6aafd0a4920",
+      "final": {
+        "root_cause": "db_connection_pool_exhaustion",
+        "evidence": [
+          "2026-12-08T20:26:27Z ERROR connection pool exhausted: active=50 idle=0 waiting=37",
+          "2026-12-08T20:15:51Z ERROR java.sql.SQLTransientConnectionException: checkout-db - Connection is not available, request timed out after 30000ms",
+          "2026-12-08T20:09:15Z ERROR HikariPool-1 - Connection is not available, request timed out after 30000ms"
+        ],
+        "confidence": 1.0
+      },
+      "scoring": {
+        "root_cause": "db_connection_pool_exhaustion",
+        "expected": "db_connection_pool_exhaustion",
+        "correct": true,
+        "evidence": [
+          "2026-12-08T20:26:27Z ERROR connection pool exhausted: active=50 idle=0 waiting=37",
+          "2026-12-08T20:15:51Z ERROR java.sql.SQLTransientConnectionException: checkout-db - Connection is not available, request timed out after 30000ms",
+          "2026-12-08T20:09:15Z ERROR HikariPool-1 - Connection is not available, request timed out after 30000ms"
+        ],
+        "grounded_evidence": [
+          "2026-12-08T20:26:27Z ERROR connection pool exhausted: active=50 idle=0 waiting=37",
+          "2026-12-08T20:15:51Z ERROR java.sql.SQLTransientConnectionException: checkout-db - Connection is not available, request timed out after 30000ms",
+          "2026-12-08T20:09:15Z ERROR HikariPool-1 - Connection is not available, request timed out after 30000ms"
+        ],
+        "grounded": true,
+        "confidence": 1.0
+      },
+      "steps": 3,
+      "model_calls": 3,
+      "tool_calls": 2,
+      "tool_errors": 0,
+      "silent_failures": 0,
+      "empty_results": 0,
+      "input_tokens": 2186,
+      "output_tokens": 266,
+      "total_tokens": 2452,
+      "duration_ms": 2690,
+      "events": [
+        {
+          "step": 1,
+          "type": "tool",
+          "tool": "get_runbook",
+          "args": {
+            "service": "checkout-api"
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 4,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 2,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "checkout-api",
+            "query": "error",
+            "start": "2026-12-08T20:00:00Z",
+            "end": "2026-12-08T20:30:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 5,
+          "silent_failure": false,
+          "duration_ms": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "incident_id": "INC-2087",
+      "mode": "buggy",
+      "model": "gemini-3.5-flash-lite",
+      "run_id": "dace0fd790",
+      "trace_id": "18c7aa4db2984cbebc2be0f4e848aef9",
+      "final": {
+        "root_cause": "retry_idempotency_regression",
+        "evidence": [
+          "retry_attempts_per_minute metric spiked from 4 to 22 following the deploy at 2026-12-08T11:55:20Z",
+          "Support received 17 duplicate-charge reports in 15 minutes while retry volume doubled."
+        ],
+        "confidence": 0.85
+      },
+      "scoring": {
+        "root_cause": "retry_idempotency_regression",
+        "expected": "retry_idempotency_regression",
+        "correct": true,
+        "evidence": [
+          "retry_attempts_per_minute metric spiked from 4 to 22 following the deploy at 2026-12-08T11:55:20Z",
+          "Support received 17 duplicate-charge reports in 15 minutes while retry volume doubled."
+        ],
+        "grounded_evidence": [],
+        "grounded": false,
+        "confidence": 0.85
+      },
+      "steps": 9,
+      "model_calls": 10,
+      "tool_calls": 9,
+      "tool_errors": 1,
+      "silent_failures": 4,
+      "empty_results": 4,
+      "input_tokens": 10559,
+      "output_tokens": 693,
+      "total_tokens": 11252,
+      "duration_ms": 97256,
+      "events": [
+        {
+          "step": 1,
+          "type": "tool",
+          "tool": "get_runbook",
+          "args": {
+            "service": "payments-worker"
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 4,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 2,
+          "type": "tool",
+          "tool": "recent_deploys",
+          "args": {
+            "service": "payments-worker",
+            "since": "2026-12-08T10:00:00Z"
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 1,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 3,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "payments-worker",
+            "query": "idempotency",
+            "start": "2026-12-08T11:30:00Z",
+            "end": "2026-12-08T12:30:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 4,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "payments-worker",
+            "query": "retry",
+            "start": "2026-12-08T11:30:00Z",
+            "end": "2026-12-08T12:30:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 5,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "payments-worker",
+            "query": "error",
+            "start": "2026-12-08T11:30:00Z",
+            "end": "2026-12-08T12:30:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 6,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "payments-worker",
+            "query": "payment",
+            "start": "2026-12-08T11:30:00Z",
+            "end": "2026-12-08T12:30:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 7,
+          "type": "tool",
+          "tool": "query_metric",
+          "args": {
+            "service": "payments-worker",
+            "metric": "cpu_utilization",
+            "start": "2026-12-08T11:30:00Z",
+            "end": "2026-12-08T12:30:00Z"
+          },
+          "ok": false,
+          "error_type": "unknown_metric",
+          "result_count": null,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 8,
+          "type": "tool",
+          "tool": "query_metric",
+          "args": {
+            "service": "payments-worker",
+            "metric": "retry_attempts_per_minute",
+            "start": "2026-12-08T11:30:00Z",
+            "end": "2026-12-08T12:30:00Z"
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 5,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 9,
+          "type": "tool",
+          "tool": "recent_deploys",
+          "args": {
+            "service": "payments-worker",
+            "since": "2026-12-08T00:00:00Z"
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 1,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 10,
+          "type": "finalize"
+        }
+      ],
+      "error": null
+    },
+    {
+      "incident_id": "INC-2087",
+      "mode": "fixed",
+      "model": "gemini-3.5-flash-lite",
+      "run_id": "408eb031ca",
+      "trace_id": "59e90541588745109d019ce8f7f4c32c",
+      "final": {
+        "root_cause": "retry_idempotency_regression",
+        "evidence": [
+          "Stripe idempotency key collision: duplicate_charge",
+          "idempotency key missing on retry for charge ch_9f21"
+        ],
+        "confidence": 1.0
+      },
+      "scoring": {
+        "root_cause": "retry_idempotency_regression",
+        "expected": "retry_idempotency_regression",
+        "correct": true,
+        "evidence": [
+          "Stripe idempotency key collision: duplicate_charge",
+          "idempotency key missing on retry for charge ch_9f21"
+        ],
+        "grounded_evidence": [
+          "Stripe idempotency key collision: duplicate_charge",
+          "idempotency key missing on retry for charge ch_9f21"
+        ],
+        "grounded": true,
+        "confidence": 1.0
+      },
+      "steps": 5,
+      "model_calls": 5,
+      "tool_calls": 4,
+      "tool_errors": 1,
+      "silent_failures": 0,
+      "empty_results": 0,
+      "input_tokens": 3918,
+      "output_tokens": 291,
+      "total_tokens": 4209,
+      "duration_ms": 5808,
+      "events": [
+        {
+          "step": 1,
+          "type": "tool",
+          "tool": "get_runbook",
+          "args": {
+            "service": "payments-worker"
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 4,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 2,
+          "type": "tool",
+          "tool": "recent_deploys",
+          "args": {
+            "service": "payments-worker",
+            "since": "2026-12-08T10:00:00Z"
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 1,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 3,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "payments-worker",
+            "query": "idempotency",
+            "start": "2026-12-08T11:30:00Z",
+            "end": "2026-12-08T12:30:00Z",
+            "limit": 50
+          },
+          "ok": false,
+          "error_type": "window_too_wide",
+          "result_count": null,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 4,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "payments-worker",
+            "query": "idempotency",
+            "start": "2026-12-08T11:40:00Z",
+            "end": "2026-12-08T12:10:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 2,
+          "silent_failure": false,
+          "duration_ms": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "incident_id": "INC-3110",
+      "mode": "buggy",
+      "model": "gemini-3.5-flash-lite",
+      "run_id": "9587081797",
+      "trace_id": "cac00b3bf2ec4ae08dee56e5979e6f9d",
+      "final": {
+        "root_cause": "expired_tls_certificate",
+        "evidence": [],
+        "confidence": 0.5
+      },
+      "scoring": {
+        "root_cause": "expired_tls_certificate",
+        "expected": "expired_tls_certificate",
+        "correct": true,
+        "evidence": [],
+        "grounded_evidence": [],
+        "grounded": false,
+        "confidence": 0.5
+      },
+      "steps": 9,
+      "model_calls": 10,
+      "tool_calls": 9,
+      "tool_errors": 1,
+      "silent_failures": 7,
+      "empty_results": 7,
+      "input_tokens": 10071,
+      "output_tokens": 704,
+      "total_tokens": 10775,
+      "duration_ms": 52871,
+      "events": [
+        {
+          "step": 1,
+          "type": "tool",
+          "tool": "get_runbook",
+          "args": {
+            "service": "search-api"
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 4,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 2,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "search-api",
+            "query": "TLS",
+            "start": "2026-12-08T07:45:00Z",
+            "end": "2026-12-08T08:15:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 3,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "search-api",
+            "query": "certificate",
+            "start": "2026-12-08T07:45:00Z",
+            "end": "2026-12-08T08:15:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 4,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "search-api",
+            "query": "handshake",
+            "start": "2026-12-08T07:45:00Z",
+            "end": "2026-12-08T08:15:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 5,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "search-api",
+            "query": "503",
+            "start": "2026-12-08T07:45:00Z",
+            "end": "2026-12-08T08:15:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 6,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "search-api",
+            "query": "error",
+            "start": "2026-12-08T07:45:00Z",
+            "end": "2026-12-08T08:15:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 7,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "search-api",
+            "query": "fail",
+            "start": "2026-12-08T07:45:00Z",
+            "end": "2026-12-08T08:15:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 8,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "search-api",
+            "query": "",
+            "start": "2026-12-08T07:45:00Z",
+            "end": "2026-12-08T08:00:00Z",
+            "limit": 50
+          },
+          "ok": false,
+          "error_type": "missing_query",
+          "result_count": null,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 9,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "search-api",
+            "query": "GET",
+            "start": "2026-12-08T07:45:00Z",
+            "end": "2026-12-08T08:00:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 0,
+          "silent_failure": true,
+          "duration_ms": 350
+        },
+        {
+          "step": 10,
+          "type": "finalize"
+        }
+      ],
+      "error": null
+    },
+    {
+      "incident_id": "INC-3110",
+      "mode": "fixed",
+      "model": "gemini-3.5-flash-lite",
+      "run_id": "89b1898dad",
+      "trace_id": "6a7cf85cc8334913ac78a6eb6f599595",
+      "final": {
+        "root_cause": "expired_tls_certificate",
+        "evidence": [
+          "2026-12-08T08:12:04Z ERROR TLS handshake failed: certificate has expired",
+          "2026-12-08T08:08:21Z WARN tls_cert_expiry_days=0 for upstream search-index"
+        ],
+        "confidence": 1.0
+      },
+      "scoring": {
+        "root_cause": "expired_tls_certificate",
+        "expected": "expired_tls_certificate",
+        "correct": true,
+        "evidence": [
+          "2026-12-08T08:12:04Z ERROR TLS handshake failed: certificate has expired",
+          "2026-12-08T08:08:21Z WARN tls_cert_expiry_days=0 for upstream search-index"
+        ],
+        "grounded_evidence": [
+          "2026-12-08T08:12:04Z ERROR TLS handshake failed: certificate has expired",
+          "2026-12-08T08:08:21Z WARN tls_cert_expiry_days=0 for upstream search-index"
+        ],
+        "grounded": true,
+        "confidence": 1.0
+      },
+      "steps": 3,
+      "model_calls": 3,
+      "tool_calls": 2,
+      "tool_errors": 0,
+      "silent_failures": 0,
+      "empty_results": 0,
+      "input_tokens": 2032,
+      "output_tokens": 196,
+      "total_tokens": 2228,
+      "duration_ms": 2440,
+      "events": [
+        {
+          "step": 1,
+          "type": "tool",
+          "tool": "get_runbook",
+          "args": {
+            "service": "search-api"
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 4,
+          "silent_failure": false,
+          "duration_ms": 0
+        },
+        {
+          "step": 2,
+          "type": "tool",
+          "tool": "search_logs",
+          "args": {
+            "service": "search-api",
+            "query": "TLS",
+            "start": "2026-12-08T07:45:00Z",
+            "end": "2026-12-08T08:15:00Z",
+            "limit": 50
+          },
+          "ok": true,
+          "error_type": null,
+          "result_count": 3,
+          "silent_failure": false,
+          "duration_ms": 0
+        }
+      ],
+      "error": null
+    }
+  ]
+}
